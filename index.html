@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROAM — Autonomous Travel Intelligence (React)</title>
+
+  <!-- Google Fonts: Editorial Serif + Modern Tech Sans + Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#FDF8F5',
+              100: '#FAEEE8',
+              500: '#C86337',
+              600: '#B04F26',
+              900: '#141E19'
+            },
+            surface: {
+              bg: '#FAF9F6',
+              card: '#FFFFFF',
+              border: '#E8E5DF',
+              muted: '#707772'
+            },
+            gold: '#D5B263'
+          },
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['Space Mono', 'monospace']
+          },
+          boxShadow: {
+            'glow': '0 20px 50px -15px rgba(200, 99, 55, 0.3)',
+            'card-3d': '0 20px 50px -15px rgba(20, 30, 25, 0.12)',
+            'hover-3d': '0 30px 60px -15px rgba(20, 30, 25, 0.2)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & Babel CDN (Runs React directly in browser) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- 3D & Micro-Animation Keyframes -->
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.06); }
+    }
+    .animate-glow { animation: pulseGlow 6s ease-in-out infinite; }
+
+    /* 3D Card Hover */
+    .card-3d {
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.2s;
+    }
+    .card-3d:hover {
+      transform: translateY(-5px);
+      border-color: #C86337;
+    }
+  </style>
+</head>
+
+<body class="bg-surface-bg text-brand-900 font-body antialiased selection:bg-brand-500 selection:text-white relative overflow-x-hidden">
+
+  <!-- Ambient Background Glow -->
+  <div class="fixed top-0 left-1/4 w-[500px] h-[500px] bg-brand-500/10 rounded-full blur-[140px] pointer-events-none -z-10 animate-glow"></div>
+  <div class="fixed bottom-1/3 right-10 w-[450px] h-[450px] bg-gold/15 rounded-full blur-[160px] pointer-events-none -z-10 animate-glow"></div>
+
+  <!-- React Root Container -->
+  <div id="root"></div>
+
+  <!-- React Application Code -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    // --- Destination Data (With Default & Hover Alternate Images) ---
+    const DESTINATIONS = [
+      { 
+        id: 1, 
+        title: 'Kyoto, Japan', 
+        category: 'Asia', 
+        price: '$120 / day', 
+        tag: 'TRENDING', 
+        desc: 'Ancient shrines, kaiseki gastronomy, tea gardens & historic ryokans.', 
+        image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
+        hoverImage: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&q=80'
+      },
+      { 
+        id: 2, 
+        title: 'Bali, Indonesia', 
+        category: 'Tropical', 
+        price: '$75 / day', 
+        tag: 'WELLNESS', 
+        desc: 'Rainforest villas, surf coastlines, yoga retreats & waterfalls.', 
+        image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80',
+        hoverImage: 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=900&q=80'
+      },
+      { 
+        id: 3, 
+        title: 'Swiss Alps, Switzerland', 
+        category: 'Europe', 
+        price: '$210 / day', 
+        tag: 'ALPINE', 
+        desc: 'Panoramic glacier rail, high-altitude trails & mountain chalets.', 
+        image: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=900&q=80',
+        hoverImage: 'https://images.unsplash.com/photo-1502784444187-359ac186c5bb?auto=format&fit=crop&w=900&q=80'
+      },
+      { 
+        id: 4, 
+        title: 'Cairo, Egypt', 
+        category: 'Historic', 
+        price: '$65 / day', 
+        tag: 'HISTORIC', 
+        desc: 'Giza Pyramids, Nile river cruises, museums & historic markets.', 
+        image: 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=900&q=80',
+        hoverImage: 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=900&q=80'
+      },
+      { 
+        id: 5, 
+        title: 'Paris, France', 
+        category: 'Europe', 
+        price: '$165 / day', 
+        tag: 'CULTURE', 
+        desc: 'Louvre collections, Michelin gastronomy & classic boulevards.', 
+        image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80',
+        hoverImage: 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?auto=format&fit=crop&w=900&q=80'
+      },
+      { 
+        id: 6, 
+        title: 'Marrakech, Morocco', 
+        category: 'Historic', 
+        price: '$70 / day', 
+        tag: 'DESERT', 
+        desc: 'Palace riads, Majorelle botanicals, spice souks & desert tours.', 
+        image: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80',
+        hoverImage: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    const ITINERARY_DAYS = {
+      1: {
+        title: "Day 1: Shrines & Culinary",
+        slots: [
+          { time: "08:30 — 10:30", name: "Fushimi Inari Morning Walk", desc: "4.2 km loop · Low crowd density", img: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=80" },
+          { time: "11:30 — 13:00", name: "Lunch at Nishiki Market", desc: "Dashi skewers, matcha & local tastings", img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=120&q=80" }
+        ]
+      },
+      2: {
+        title: "Day 2: Bamboo & Forest Trail",
+        slots: [
+          { time: "09:00 — 11:30", name: "Arashiyama Bamboo Grove", desc: "Scenic nature trail & Tenryu-ji Temple", img: "https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=120&q=80" },
+          { time: "12:30 — 14:00", name: "Riverside Tofu Lunch", desc: "Traditional Kyoto seasonal cuisine", img: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=120&q=80" }
+        ]
+      },
+      3: {
+        title: "Day 3: Historic Gion & Tea",
+        slots: [
+          { time: "10:00 — 12:00", name: "Gion District Walking Tour", desc: "Preserved historic architecture", img: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=120&q=80" },
+          { time: "14:00 — 15:30", name: "Authentic Tea Ceremony", desc: "Matcha preparation with master", img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=120&q=80" }
+        ]
+      }
+    };
+
+    // ==========================================
+    // MAIN REACT APP
+    // ==========================================
+    function App() {
+      const [category, setCategory] = useState('All');
+      const [savedItems, setSavedItems] = useState({});
+      const [selectedDay, setSelectedDay] = useState(1);
+      const [chatInput, setChatInput] = useState('');
+      const [messages, setMessages] = useState([
+        { sender: 'user', text: 'Plan 3 days in Kyoto focusing on local food and temples on a $120/day budget.' },
+        { sender: 'ai', text: 'Generated your Kyoto itinerary. Day 1 starts with sunrise at Fushimi Inari, followed by lunch skewers at Nishiki Market.', cost: '$115 / day', route: '5.4 km walk' }
+      ]);
+
+      const toggleSave = (id) => {
+        setSavedItems(prev => ({ ...prev, [id]: !prev[id] }));
+      };
+
+      const filteredDestinations = category === 'All' 
+        ? DESTINATIONS 
+        : DESTINATIONS.filter(d => d.category === category);
+
+      const handleSendMessage = (e) => {
+        if (e) e.preventDefault();
+        if (!chatInput.trim()) return;
+
+        const userText = chatInput.trim();
+        setMessages(prev => [...prev, { sender: 'user', text: userText }]);
+        setChatInput('');
+
+        setTimeout(() => {
+          setMessages(prev => [...prev, {
+            sender: 'ai',
+            text: `Updated plan for: "${userText}". Recalculated transit times and daily costs accordingly.`
+          }]);
+        }, 500);
+      };
+
+      return (
+        <div>
+          {/* 1. NAVBAR */}
+          <header className="sticky top-0 z-50 bg-surface-bg/85 backdrop-blur-md border-b border-surface-border">
+            <div className="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+              
+              <a href="#" className="flex items-center gap-3 group">
+                <div className="w-10 h-10 rounded-xl bg-brand-900 text-white flex items-center justify-center text-sm shadow-sm group-hover:rotate-12 transition-transform duration-300">
+                  <i className="fa-solid fa-compass text-brand-500"></i>
+                </div>
+                <span className="font-display text-2xl font-bold tracking-tight text-brand-900">
+                  ITINERA
+                </span>
+              </a>
+
+              <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-surface-muted">
+                <a href="#destinations" className="hover:text-brand-900 transition-colors">Destinations</a>
+                <a href="#features" className="hover:text-brand-900 transition-colors">Features</a>
+                <a href="#assistant" className="hover:text-brand-900 transition-colors">AI Co-Pilot</a>
+                <a href="#builder" className="hover:text-brand-900 transition-colors">Itinerary</a>
+                <a href="#pricing" className="hover:text-brand-900 transition-colors">Pricing</a>
+              </nav>
+
+              <div className="flex items-center gap-4">
+                <span className="hidden sm:inline-block text-xs font-mono font-bold text-surface-muted">USD ($)</span>
+                <a href="#builder" className="inline-flex items-center gap-2 bg-brand-900 hover:bg-brand-500 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-glow hover:-translate-y-0.5">
+                  <i className="fa-solid fa-wand-magic-sparkles text-xs text-amber-400"></i>
+                  Start Planning
+                </a>
+              </div>
+
+            </div>
+          </header>
+
+          {/* ========================================== */}
+          {/* 2. SIMPLE & CLEAN HERO SECTION            */}
+          {/* ========================================== */}
+          <section className="max-w-7xl mx-auto px-6 lg:px-10 pt-16 pb-20">
+            <div className="grid lg:grid-cols-12 gap-12 items-center">
+              
+              {/* Left: Clean Heading & Single-Line Search */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 text-brand-600 border border-brand-500/20 text-xs font-mono font-bold uppercase">
+                  <i className="fa-solid fa-bolt text-xs"></i>
+                  Autonomous Travel Intelligence
+                </div>
+
+                <h1 className="font-display text-4xl sm:text-6xl text-brand-900 leading-[1.08] tracking-tight">
+                  Curated journeys,<br />
+                  <span className="italic text-brand-500 font-normal">crafted in seconds.</span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-surface-muted max-w-xl leading-relaxed">
+                  Tell ROAM where your heart wants to go. Our AI builds your daily itinerary, pairs handpicked boutique stays, and calculates your true budget.
+                </p>
+
+                {/* Simple & Elegant Search Bar */}
+                <div className="flex items-center bg-white border border-surface-border rounded-full p-2 shadow-sm focus-within:border-brand-500 transition-all max-w-lg">
+                  <i className="fa-solid fa-magnifying-glass text-gray-400 pl-4 text-sm"></i>
+                  <input 
+                    type="text" 
+                    placeholder="Where to? (e.g. 7 days in Kyoto, Japan...)" 
+                    className="w-full bg-transparent border-none outline-none px-3 text-sm text-brand-900 placeholder:text-gray-400 font-medium"
+                  />
+                  <button className="bg-brand-500 hover:bg-brand-600 text-white px-6 py-2.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shadow-sm">
+                    Generate Plan
+                  </button>
+                </div>
+              </div>
+
+              {/* Right: Clean Image with Smooth Hover Swap */}
+              <div className="lg:col-span-5">
+                <div className="rounded-3xl overflow-hidden shadow-card-3d border border-surface-border bg-white p-2.5 group">
+                  <div className="rounded-2xl overflow-hidden h-80 sm:h-96 relative">
+                    {/* Default Image */}
+                    <img 
+                      src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1000&q=80" 
+                      alt="Paris, France" 
+                      className="w-full h-full object-cover transition-opacity duration-500 group-hover:opacity-0"
+                    />
+                    {/* Hover Alternate Image */}
+                    <img 
+                      src="https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=1000&q=80" 
+                      alt="Paris Louvre Alternate" 
+                      className="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 scale-100 group-hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
+                  <div className="mt-3 flex justify-between items-center text-xs text-surface-muted px-2 pb-1">
+                    <span className="font-semibold text-brand-900">
+                      <i className="fa-solid fa-location-dot text-brand-500 mr-1.5"></i>
+                      Cappadocia, Turkey
+                    </span>
+                    <span className="font-mono font-bold text-brand-500">From $165 / day</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          {/* 3. CORE FEATURES */}
+          <section id="features" class="border-y border-surface-border bg-white py-16">
+            <div className="max-w-7xl mx-auto px-6 lg:px-10">
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="p-6 rounded-2xl border border-surface-border bg-surface-bg card-3d">
+                  <div className="w-12 h-12 rounded-xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl mb-4 shadow-sm">
+                    <i className="fa-solid fa-compass-drafting"></i>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-brand-900 mb-2">Multi-Modal Route Engine</h3>
+                  <p className="text-xs text-surface-muted leading-relaxed">Reduces city walking and transit times by up to 40% using sequential AI mapping.</p>
+                </div>
+
+                <div className="p-6 rounded-2xl border border-surface-border bg-surface-bg card-3d">
+                  <div className="w-12 h-12 rounded-xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl mb-4 shadow-sm">
+                    <i className="fa-solid fa-hotel"></i>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-brand-900 mb-2">Boutique Stays Pairing</h3>
+                  <p className="text-xs text-surface-muted leading-relaxed">Accommodations selected specifically for their direct proximity to your daily planned sights.</p>
+                </div>
+
+                <div className="p-6 rounded-2xl border border-surface-border bg-surface-bg card-3d">
+                  <div className="w-12 h-12 rounded-xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl mb-4 shadow-sm">
+                    <i className="fa-solid fa-receipt"></i>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-brand-900 mb-2">99.4% Budget Accuracy</h3>
+                  <p className="text-xs text-surface-muted leading-relaxed">Flights, hotels, meals, and local attraction passes calculated with zero hidden markups.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. REACT DESTINATIONS (With Hover Image Change) */}
+          <section id="destinations" class="max-w-7xl mx-auto px-6 lg:px-10 py-20">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 text-brand-600 border border-brand-500/20 text-xs font-mono font-bold uppercase mb-2">Destinations</div>
+                <h2 className="font-display text-3xl font-bold text-brand-900">Curated Global Escapes</h2>
+              </div>
+
+              {/* Category Filter Tabs */}
+              <div className="flex gap-2 p-1.5 bg-white rounded-xl border border-surface-border text-xs font-bold shadow-sm">
+                {['All', 'Asia', 'Europe', 'Historic', 'Tropical'].map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setCategory(cat)}
+                    className={`px-4 py-1.5 rounded-lg transition-all ${category === cat ? 'bg-brand-900 text-white shadow-sm' : 'text-surface-muted hover:text-brand-900'}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Destination Cards with Image Swap on Mouse Hover */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+              {filteredDestinations.map(item => (
+                <div key={item.id} className="bg-white rounded-2xl overflow-hidden border border-surface-border shadow-card-3d card-3d group cursor-pointer">
+                  <div className="relative h-56 overflow-hidden">
+                    {/* Default Image */}
+                    <img 
+                      src={item.image} 
+                      alt={item.title} 
+                      className="w-full h-full object-cover transition-opacity duration-500 group-hover:opacity-0" 
+                    />
+                    {/* Hover Alternate Image */}
+                    <img 
+                      src={item.hoverImage} 
+                      alt={`${item.title} alternate view`} 
+                      className="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 scale-100 group-hover:scale-105 transition-transform duration-700" 
+                    />
+
+                    <span className="absolute top-3 left-3 bg-brand-900 text-white text-[10px] font-mono font-bold px-2.5 py-1 rounded shadow-sm z-10">{item.tag}</span>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); toggleSave(item.id); }} 
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur-md text-brand-900 hover:text-red-500 flex items-center justify-center transition-colors shadow-sm z-10"
+                    >
+                      <i className={`fa-heart text-xs ${savedItems[item.id] ? 'fa-solid text-red-500' : 'fa-regular'}`}></i>
+                    </button>
+                  </div>
+                  <div className="p-5">
+                    <div className="flex justify-between items-center mb-1.5">
+                      <h3 className="font-display text-lg font-bold text-brand-900">{item.title}</h3>
+                      <span className="text-xs font-mono font-bold text-brand-500 bg-brand-50 px-2.5 py-0.5 rounded-md">{item.price}</span>
+                    </div>
+                    <p className="text-xs text-surface-muted leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 5. AI CO-PILOT REACT SANDBOX */}
+          <section id="assistant" class="border-y border-surface-border bg-white py-20">
+            <div className="max-w-7xl mx-auto px-6 lg:px-10">
+              <div className="grid lg:grid-cols-12 gap-12 items-center">
+                
+                <div className="lg:col-span-5 space-y-6">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 text-brand-600 border border-brand-500/20 text-xs font-mono font-bold uppercase">AI Co-Pilot</div>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-brand-900">
+                    Real-Time Trip Intelligence, Always on Standby.
+                  </h2>
+                  <p className="text-sm text-surface-muted leading-relaxed">
+                    Need to swap a hotel, avoid a sudden rain shower, or find a reservation-only kaiseki restaurant? The AI reconfigures your day seamlessly.
+                  </p>
+
+                  <div className="space-y-2.5 text-xs font-semibold">
+                    <div onClick={() => setChatInput('Find a quiet authentic ryokan with an onsen near Gion')} className="p-3.5 rounded-xl border border-surface-border hover:border-brand-500 cursor-pointer flex items-center justify-between text-brand-900 bg-surface-bg transition-colors">
+                      <span>"Find a quiet authentic ryokan near Gion"</span>
+                      <i className="fa-solid fa-arrow-right text-brand-500"></i>
+                    </div>
+                    <div onClick={() => setChatInput('Optimize our walking path for Day 2 to minimize transit')} className="p-3.5 rounded-xl border border-surface-border hover:border-brand-500 cursor-pointer flex items-center justify-between text-brand-900 bg-surface-bg transition-colors">
+                      <span>"Optimize walking path for Day 2 to minimize transit"</span>
+                      <i className="fa-solid fa-arrow-right text-brand-500"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7">
+                  <div className="bg-white border border-surface-border rounded-2xl shadow-card-3d p-6 flex flex-col justify-between h-[430px]">
+                    
+                    <div className="flex items-center justify-between pb-4 border-b border-surface-border">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-brand-900 text-white flex items-center justify-center text-xs shadow-sm">
+                          <i className="fa-solid fa-robot text-brand-500"></i>
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-bold text-brand-900">ROAM Concierge</h4>
+                          <span className="text-[10px] text-emerald-600 font-mono font-bold flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Active
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-mono text-surface-muted">v2.4 Engine</span>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto py-4 space-y-3 text-xs pr-1">
+                      {messages.map((msg, idx) => (
+                        <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          <div className={`px-4 py-2.5 rounded-xl max-w-[85%] ${msg.sender === 'user' ? 'bg-surface-bg border border-surface-border text-brand-900 font-medium rounded-tr-none' : 'bg-brand-900 text-white rounded-tl-none space-y-2'}`}>
+                            <p>{msg.text}</p>
+                            {msg.cost && (
+                              <div className="bg-white/10 p-2.5 rounded-lg text-[11px] font-mono text-amber-300 flex justify-between">
+                                <span>Cost: <strong>{msg.cost}</strong></span>
+                                <span>Route: <strong>{msg.route}</strong></span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <form onSubmit={handleSendMessage} className="flex items-center gap-2 bg-surface-bg border border-surface-border rounded-xl p-1.5 pl-4">
+                      <input 
+                        type="text" 
+                        value={chatInput} 
+                        onChange={(e) => setChatInput(e.target.value)} 
+                        placeholder="Ask to adjust stops, budget, or hotels..." 
+                        className="border-none bg-transparent outline-none flex-1 text-xs text-brand-900 font-medium placeholder:text-gray-400" 
+                      />
+                      <button type="submit" className="w-8 h-8 rounded-lg bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center transition-colors">
+                        <i className="fa-solid fa-paper-plane text-xs"></i>
+                      </button>
+                    </form>
+
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </section>
+
+          {/* 6. INTERACTIVE ITINERARY TIMELINE */}
+          <section id="builder" class="max-w-7xl mx-auto px-6 lg:px-10 py-20">
+            <div className="max-w-xl mb-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 text-brand-600 border border-brand-500/20 text-xs font-mono font-bold uppercase mb-2">Timeline</div>
+              <h2 className="font-display text-3xl font-bold text-brand-900">Interactive Day Schedule</h2>
+            </div>
+
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              
+              <div className="lg:col-span-5 bg-white border border-surface-border rounded-2xl p-6 shadow-sm space-y-3">
+                <div className="flex justify-between items-center mb-2">
+                  <h4 className="font-mono text-xs uppercase font-bold text-surface-muted">Activity Pool</h4>
+                  <span className="text-[10px] font-mono bg-surface-bg px-2 py-0.5 rounded font-bold text-brand-900">Ready</span>
+                </div>
+                <div className="p-3 rounded-xl border border-surface-border bg-surface-bg flex items-center gap-3 card-3d">
+                  <img 
+                    src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=80" 
+                    alt="Fushimi Inari Shrine" 
+                    className="w-10 h-10 rounded-lg object-cover" 
+                  />
+                  <div>
+                    <b className="block text-xs font-semibold text-brand-900">Fushimi Inari Shrine</b>
+                    <span className="text-[11px] text-surface-muted">2.0 hrs · Historic Walk</span>
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl border border-surface-border bg-surface-bg flex items-center gap-3 card-3d">
+                  <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=120&q=80" alt="Market" className="w-10 h-10 rounded-lg object-cover" />
+                  <div><b className="block text-xs font-semibold text-brand-900">Nishiki Food Market</b><span className="text-[11px] text-surface-muted">1.5 hrs · Street Food</span></div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 bg-white border border-surface-border rounded-2xl p-6 shadow-sm">
+                <div className="flex gap-2 mb-6 border-b border-surface-border pb-4">
+                  {[1, 2, 3].map((day) => (
+                    <button
+                      key={day}
+                      onClick={() => setSelectedDay(day)}
+                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${selectedDay === day ? 'bg-brand-900 text-white shadow-sm' : 'bg-surface-bg text-brand-900 hover:bg-gray-200'}`}
+                    >
+                      {ITINERARY_DAYS[day].title}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="space-y-3.5">
+                  {ITINERARY_DAYS[selectedDay].slots.map((slot, i) => (
+                    <div key={i} className="flex items-start gap-4">
+                      <span className="w-24 font-mono text-[11px] font-bold text-surface-muted pt-3">{slot.time}</span>
+                      <div className="flex-1 p-3.5 rounded-xl bg-surface-bg border border-surface-border flex items-center gap-3">
+                        <img src={slot.img} alt={slot.name} className="w-10 h-10 rounded-lg object-cover" />
+                        <div>
+                          <b className="block text-xs font-semibold text-brand-900">{slot.name}</b>
+                          <span className="text-[11px] text-surface-muted">{slot.desc}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          {/* 7. BUDGET BOARDING PASS TICKET */}
+          <section id="pricing" class="border-y border-surface-border bg-white py-20">
+            <div className="max-w-4xl mx-auto px-6">
+              <div className="text-center mb-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 text-brand-600 border border-brand-500/20 text-xs font-mono font-bold uppercase mb-2">Cost Guarantee</div>
+                <h2 className="font-display text-3xl font-bold text-brand-900">Transparent Expense Breakdown</h2>
+              </div>
+
+              <div className="bg-white border border-surface-border rounded-2xl shadow-card-3d overflow-hidden grid md:grid-cols-12">
+                <div className="md:col-span-8 p-8 space-y-6">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <span className="font-display italic text-2xl font-bold text-brand-900">ROAM</span>
+                      <span className="block text-[11px] font-mono text-surface-muted">Certified Itinerary Pricing</span>
+                    </div>
+                    <div className="text-right font-mono text-xs text-surface-muted">
+                      <strong>PNR: KY0T0-2027</strong><br />
+                      <span>2 Travelers · 7 Days</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between py-4 border-y border-surface-border">
+                    <div>
+                      <div className="font-display text-3xl font-bold text-brand-900">LHR</div>
+                      <span className="font-mono text-[10px] text-surface-muted">Lahore</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-brand-500 flex-1 px-6">
+                      <span className="h-px bg-surface-border flex-1"></span>
+                      <i className="fa-solid fa-plane text-xs"></i>
+                      <span className="h-px bg-surface-border flex-1"></span>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-display text-3xl font-bold text-brand-900">KIX</div>
+                      <span className="font-mono text-[10px] text-surface-muted">Osaka / Kyoto</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 text-xs">
+                    <div className="flex justify-between items-center text-surface-muted">
+                      <span>Flights Return (2x)</span>
+                      <strong className="font-mono text-brand-900 font-bold">$640</strong>
+                    </div>
+                    <div className="flex justify-between items-center text-surface-muted">
+                      <span>6 Nights Verified Stays</span>
+                      <strong className="font-mono text-brand-900 font-bold">$480</strong>
+                    </div>
+                    <div className="flex justify-between items-center text-surface-muted">
+                      <span>Dining & Food Estimate</span>
+                      <strong className="font-mono text-brand-900 font-bold">$260</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="md:col-span-4 bg-brand-900 text-white p-8 flex flex-col justify-between border-t md:border-t-0 md:border-l border-surface-border">
+                  <div>
+                    <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest block mb-1">TOTAL ESTIMATE</span>
+                    <div className="font-display text-4xl font-bold text-white">$1,560</div>
+                    <span className="text-xs text-gray-400 block mt-0.5 font-mono">$780 / traveler</span>
+
+                    <div className="mt-8 pt-4 border-t border-white/15">
+                      <span className="text-[10px] font-mono text-gray-400 uppercase block mb-1">AI ACCURACY</span>
+                      <div className="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+                        <i className="fa-solid fa-circle-check"></i> 99.4% Guaranteed
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-4 border-t border-white/15 text-center">
+                    <i className="fa-solid fa-barcode text-4xl text-gray-400"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 8. FOOTER */}
+          <footer className="bg-surface-bg py-12">
+            <div className="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col sm:flex-row justify-between items-center gap-6">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-brand-900 text-white flex items-center justify-center text-xs">
+                  <i className="fa-solid fa-compass text-brand-500"></i>
+                </div>
+                <span className="font-display text-lg font-bold text-brand-900">RO<span className="italic text-brand-500">a</span>M</span>
+              </div>
+              <p className="text-xs text-surface-muted">© 2026 ROAM Autonomous Travel Intelligence. Built with React 18.</p>
+              <div className="flex items-center gap-6 text-xs font-semibold text-surface-muted">
+                <a href="#" className="hover:text-brand-900">Privacy</a>
+                <a href="#" className="hover:text-brand-900">Terms</a>
+                <a href="#" className="hover:text-brand-900">Security</a>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    // Render React Application
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
